@@ -1,4 +1,16 @@
-# Realized Gain Loss
+# Instructions
+
+Use `transactions.csv` to calculate 3 report functions
+
+`realizedGainLoss(transactions.csv)` returns `/expected/realized_gain_loss.csv`
+
+`unrealizedGainLoss(transactions.csv)` returns `/expected/unrealized_gain_loss.csv`
+
+`costBasis(transactions.csv)` returns `/expected/cost_basis.csv`
+
+use `/expected/report.xlsx` as an example.
+
+## Realized Gain Loss
 
 ```bash
 node realizedGainLoss.js transactions.csv
@@ -13,7 +25,7 @@ Date,From,To,Direction,Chain,Amount,Cost,Selling Price,Realized Gain/Loss
 ,,,,,,,,-1.4792966559
 ```
 
-# Unrealized Gain Loss
+## Unrealized Gain Loss
 
 ```bash
 node unrealizedGainLoss.js transactions.csv
@@ -30,7 +42,7 @@ Date,From,To,Direction,Chain,Amount,Cost ,FMV per CC,Unrealized Gain/Loss
 ,,,,,,,,46.96233683
 ```
 
-# Cost Basis
+## Cost Basis
 
 ```bash
 node costBasis.js transactions.csv
