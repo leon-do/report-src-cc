@@ -1,11 +1,11 @@
-Date,From,To,Direction,Chain,Amount (CC),Cost per cc,Fee (USD),Value (USD),Category,Memo,Tx ID,Status
-2026-07-14,MysticProvider,Our Validator,inbound,CC,2050.343225,0.1328119101,0,272.31,Validator Reward Income,,je-4334162-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,92.60081076,0.1328282107,0,12.3,Uncategorized,,je-4334138-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,56.34298736,0.1325808295,0,7.47,Network Holding Fees,,je-4333821-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,2606.948533,0.1325304262,0,345.5,Transfer Payments (uncategorized),app reward 2606.9485327617 CC @ 0.1325300000 USD/CC (round 52832),je-4333675-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,108.5989231,0.132598,0,14.4,Uncategorized,validator reward 108.5989230607 CC @ 0.1325720000 USD/CC (round 52831),je-4333402-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,95.15309226,0.132628375,0,12.62,Suspense / Clearing,app reward 95.1530922571 CC @ 0.1325980000 USD/CC (round 52828),je-4332548-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,1905.345686,0.1326006099,0,252.65,Opening Balance Equity,app reward 1905.3456863642 CC @ 0.1325980000 USD/CC (round 52828),je-4332524-1,not_exported
-2026-07-14,MysticProvider,Our Validator,inbound,CC,1569.820472,0.132473747,0,207.96,Uncategorized,validator reward 108.9110408568 CC + app reward 1460.9094312562 CC @ 0.1324750000 USD/CC (round 52827),je-4332204-1,not_exported
-2026-07-14,MysticProvider,Our Validator,outbound,CC,89.71750147,0.1325270968,0,11.89,Transfer Income (uncategorized),app reward 89.7175014740 CC @ 0.1324750000 USD/CC (round 52827),je-4332169-1,not_exported
-2026-07-14,MysticProvider,Our Validator,outbound,CC,2100,0.132115223,0,277.4419684,Validator Reward Income,app reward 1213.8646577763 CC @ 0.1321120000 USD/CC (round 52826),je-4331971-1,not_exported
+Date,From,To,Direction,Chain,Amount (CC),Fee (USD),Value (USD),Category,Memo,Tx ID,Status
+2026-07-14,MysticProvider,Our Validator,inbound,CC,2050.343225,0,272.31,Validator Reward Income,,je-4334162-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,92.60081076,0,12.3,Uncategorized,,je-4334138-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,56.34298736,0,7.47,Network Holding Fees,,je-4333821-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,2606.948533,0,345.5,Transfer Payments (uncategorized),app reward 2606.9485327617 CC @ 0.1325300000 USD/CC (round 52832),je-4333675-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,108.5989231,0,14.4,Uncategorized,validator reward 108.5989230607 CC @ 0.1325720000 USD/CC (round 52831),je-4333402-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,95.15309226,0,12.62,Suspense / Clearing,app reward 95.1530922571 CC @ 0.1325980000 USD/CC (round 52828),je-4332548-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,1905.345686,0,252.65,Opening Balance Equity,app reward 1905.3456863642 CC @ 0.1325980000 USD/CC (round 52828),je-4332524-1,not_exported
+2026-07-14,MysticProvider,Our Validator,inbound,CC,1569.820472,0,207.96,Uncategorized,validator reward 108.9110408568 CC + app reward 1460.9094312562 CC @ 0.1324750000 USD/CC (round 52827),je-4332204-1,not_exported
+2026-07-14,MysticProvider,Our Validator,outbound,CC,89.71750147,0,11.89,Transfer Income (uncategorized),app reward 89.7175014740 CC @ 0.1324750000 USD/CC (round 52827),je-4332169-1,not_exported
+2026-07-14,MysticProvider,Our Validator,outbound,CC,2100,0,277.4419684,Validator Reward Income,app reward 1213.8646577763 CC @ 0.1321120000 USD/CC (round 52826),je-4331971-1,not_exported

@@ -8,14 +8,11 @@
  *     (FIFO). Each (outbound tx, lot) match produces one realized row:
  *       Gain/Loss = (Selling Price per cc - Cost per cc) * amount matched
  *
- * Output columns:
- *   Transaction, Date, From, To, Direction, Chain, Amount, Cost,
- *   Selling Price, Realized Gain/Loss
- *
- * The "Transaction" column is the outbound transaction's own Tx ID.
- * When a single outbound transaction has to draw from more than one
- * lot to be fully covered, each split gets its own row but shares the
- * same Transaction ID (since they all come from the same outbound tx).
+ * Cost/Selling Price per cc = Value (USD) / Amount (CC), read by column
+ * name. "Fee (USD)" (if present) is ignored for this calculation. If
+ * Value (USD) is missing or zero for a row, this falls back to scanning
+ * the row's other fields for the first non-zero dollar figure (handles
+ * exports where the real USD amount ends up in an unexpected column).
  *
  * This file is fully standalone (no local module dependencies).
  */
@@ -63,6 +60,7 @@ function parseCSV(text) {
     .map(r => {
       const obj = {};
       headers.forEach((h, i) => { obj[h] = r[i]; });
+      obj.__raw = r;
       return obj;
     });
 }
@@ -79,6 +77,29 @@ function fmtNum(n) {
   return cleaned.toString();
 }
 
+/** Fallback: scan a row's raw fields (skipping the first 6 identity/amount
+ *  columns and the last 2 id/status columns) for the first non-zero
+ *  number, in case Value (USD) itself is missing or zero. */
+function findDollarValueFallback(rawFields) {
+  const middle = rawFields.slice(6, rawFields.length - 2);
+  for (const f of middle) {
+    const v = parseFloat(f);
+    if (!Number.isNaN(v) && v !== 0) return v;
+  }
+  return null;
+}
+
+/** Derive cost per cc for a parsed row, given its amount. */
+function getCostPerCC(row, amount) {
+  let dollarValue = parseFloat(row['Value (USD)']);
+  if (Number.isNaN(dollarValue) || dollarValue === 0) {
+    dollarValue = findDollarValueFallback(row.__raw);
+  }
+  return (dollarValue !== null && !Number.isNaN(dollarValue) && amount)
+    ? dollarValue / amount
+    : NaN;
+}
+
 /* ------------------------------------------------------------------ */
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
@@ -87,8 +108,8 @@ function fmtNum(n) {
  * realizedGainLoss
  *
  * @param {string} transactionsCsv - raw contents of transactions.csv
- * @returns {string} CSV text: Transaction,Date,From,To,Direction,Chain,
- *                    Amount,Cost,Selling Price,Realized Gain/Loss
+ * @returns {string} CSV text: Date,From,To,Direction,Chain,Amount,Cost,
+ *                    Selling Price,Realized Gain/Loss
  */
 function realizedGainLoss(transactionsCsv) {
   const txRows = parseCSV(transactionsCsv);
@@ -100,15 +121,7 @@ function realizedGainLoss(transactionsCsv) {
     const amount = parseFloat(r['Amount (CC)']);
     if (!amount || Number.isNaN(amount)) continue;
 
-    // Cost per cc: prefer an explicit "Cost per cc" column, else derive
-    // it the same way the reference sheet does: Value (USD) / Amount (CC).
-    let costPerCC = parseFloat(r['Cost per cc']);
-    if (Number.isNaN(costPerCC)) {
-      const value = parseFloat(r['Value (USD)']);
-      costPerCC = value / amount;
-    }
-
-    const txId = r['Tx ID'];
+    const costPerCC = getCostPerCC(r, amount);
     const date = r['Date'];
     const from = r['From'];
     const to = r['To'];
@@ -116,10 +129,10 @@ function realizedGainLoss(transactionsCsv) {
     const direction = (r['Direction'] || '').toLowerCase();
 
     if (direction === 'inbound') {
-      lots.push({ txId, date, from, to, chain, amount, costPerCC, remaining: amount });
+      lots.push({ date, from, to, chain, amount, costPerCC, remaining: amount });
     } else if (direction === 'outbound') {
       let qtyToSell = amount;
-      const sellingPricePerCC = costPerCC; // outbound's own "Cost per cc" = proceeds price
+      const sellingPricePerCC = costPerCC; // outbound's own value/cc = proceeds price
 
       for (const lot of lots) {
         if (qtyToSell <= 1e-12) break;
@@ -130,7 +143,7 @@ function realizedGainLoss(transactionsCsv) {
         qtyToSell -= consumed;
 
         realizedEntries.push({
-          txId, date, from, to, direction: 'outbound', chain,
+          date, from, to, direction: 'outbound', chain,
           amount: consumed,
           costPerCC: lot.costPerCC,
           sellingPricePerCC,
@@ -138,7 +151,7 @@ function realizedGainLoss(transactionsCsv) {
         });
       }
       // Note: if qtyToSell > 0 here, the outbound amount exceeds available
-      // lot balance (oversold) — left as-is; caller may want to flag this.
+      // lot balance (oversold) — left as-is.
     }
   }
 

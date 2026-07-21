@@ -10,11 +10,11 @@
  *     is: remaining amount * that lot's original cost per cc (i.e. what
  *     you actually paid for the CC you still hold).
  *
- * Output columns:
- *   Transaction, Date, From, To, Direction, Chain, Cost Basis
- *
- * The "Transaction" column is the lot's own (inbound) Tx ID. A final
- * row totals the Cost Basis column, with all other columns left blank.
+ * Cost per cc = Value (USD) / Amount (CC), read by column name. "Fee
+ * (USD)" (if present) is ignored for this calculation. If Value (USD)
+ * is missing or zero for a row, this falls back to scanning the row's
+ * other fields for the first non-zero dollar figure (handles exports
+ * where the real USD amount ends up in an unexpected column).
  *
  * This file is fully standalone (no local module dependencies).
  */
@@ -62,6 +62,7 @@ function parseCSV(text) {
     .map(r => {
       const obj = {};
       headers.forEach((h, i) => { obj[h] = r[i]; });
+      obj.__raw = r;
       return obj;
     });
 }
@@ -76,6 +77,29 @@ function fmtNum(n) {
   const cleaned = Number(n.toFixed(10));
   if (Object.is(cleaned, -0)) return '0';
   return cleaned.toString();
+}
+
+/** Fallback: scan a row's raw fields (skipping the first 6 identity/amount
+ *  columns and the last 2 id/status columns) for the first non-zero
+ *  number, in case Value (USD) itself is missing or zero. */
+function findDollarValueFallback(rawFields) {
+  const middle = rawFields.slice(6, rawFields.length - 2);
+  for (const f of middle) {
+    const v = parseFloat(f);
+    if (!Number.isNaN(v) && v !== 0) return v;
+  }
+  return null;
+}
+
+/** Derive cost per cc for a parsed row, given its amount. */
+function getCostPerCC(row, amount) {
+  let dollarValue = parseFloat(row['Value (USD)']);
+  if (Number.isNaN(dollarValue) || dollarValue === 0) {
+    dollarValue = findDollarValueFallback(row.__raw);
+  }
+  return (dollarValue !== null && !Number.isNaN(dollarValue) && amount)
+    ? dollarValue / amount
+    : NaN;
 }
 
 /* ------------------------------------------------------------------ */
@@ -96,12 +120,7 @@ function costBasis(transactionsCsv) {
     const amount = parseFloat(r['Amount (CC)']);
     if (!amount || Number.isNaN(amount)) continue;
 
-    let costPerCC = parseFloat(r['Cost per cc']);
-    if (Number.isNaN(costPerCC)) {
-      const value = parseFloat(r['Value (USD)']);
-      costPerCC = value / amount;
-    }
-
+    const costPerCC = getCostPerCC(r, amount);
     const date = r['Date'];
     const from = r['From'];
     const to = r['To'];
