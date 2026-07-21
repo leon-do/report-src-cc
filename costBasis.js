@@ -62,7 +62,6 @@ function parseCSV(text) {
     .map(r => {
       const obj = {};
       headers.forEach((h, i) => { obj[h] = r[i]; });
-      obj.__raw = r;
       return obj;
     });
 }
@@ -79,25 +78,23 @@ function fmtNum(n) {
   return cleaned.toString();
 }
 
-/** Fallback: scan a row's raw fields (skipping the first 6 identity/amount
- *  columns and the last 2 id/status columns) for the first non-zero
- *  number, in case Value (USD) itself is missing or zero. */
-function findDollarValueFallback(rawFields) {
-  const middle = rawFields.slice(6, rawFields.length - 2);
-  for (const f of middle) {
-    const v = parseFloat(f);
-    if (!Number.isNaN(v) && v !== 0) return v;
-  }
-  return null;
-}
-
-/** Derive cost per cc for a parsed row, given its amount. */
+/** Derive cost per cc for a parsed row, given its amount. Reads columns
+ *  by NAME (not position), so this is unaffected by column reordering
+ *  as long as the header names themselves stay the same.
+ *  Primary source: "Value (USD)". Fallback: "Category", only used if
+ *  Value (USD) is missing/zero AND Category itself parses as a plain
+ *  number (covers older exports where the dollar figure landed in the
+ *  Category column instead). */
 function getCostPerCC(row, amount) {
   let dollarValue = parseFloat(row['Value (USD)']);
   if (Number.isNaN(dollarValue) || dollarValue === 0) {
-    dollarValue = findDollarValueFallback(row.__raw);
+    const categoryAsNumber = parseFloat(row['Category']);
+    if (!Number.isNaN(categoryAsNumber) && categoryAsNumber !== 0 &&
+        String(row['Category']).trim() === String(categoryAsNumber)) {
+      dollarValue = categoryAsNumber;
+    }
   }
-  return (dollarValue !== null && !Number.isNaN(dollarValue) && amount)
+  return (!Number.isNaN(dollarValue) && dollarValue !== 0 && amount)
     ? dollarValue / amount
     : NaN;
 }
@@ -121,6 +118,7 @@ function costBasis(transactionsCsv) {
     if (!amount || Number.isNaN(amount)) continue;
 
     const costPerCC = getCostPerCC(r, amount);
+    const txId = r['Tx ID'];
     const date = r['Date'];
     const from = r['From'];
     const to = r['To'];
@@ -128,7 +126,7 @@ function costBasis(transactionsCsv) {
     const direction = (r['Direction'] || '').toLowerCase();
 
     if (direction === 'inbound') {
-      lots.push({ date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
+      lots.push({ txId, date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
     } else if (direction === 'outbound') {
       let qtyToSell = amount;
       for (const lot of lots) {
@@ -147,17 +145,17 @@ function costBasis(transactionsCsv) {
 
   const dataRows = openLots.map(l => {
     const cost = l.remaining * l.costPerCC;
-    return [l.date, l.from, l.to, l.direction, l.chain, fmtNum(cost)];
+    return [l.txId, l.date, l.from, l.to, l.direction, l.chain, fmtNum(cost)];
   });
 
   const totalCost = openLots.reduce((sum, l) => sum + l.remaining * l.costPerCC, 0);
 
   const lines = [];
-  lines.push(['Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
+  lines.push(['Transaction', 'Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
   for (const row of dataRows) {
     lines.push(row.map(csvEscape).join(','));
   }
-  lines.push(['', '', '', '', '', fmtNum(totalCost)].join(','));
+  lines.push(['', '', '', '', '', '', fmtNum(totalCost)].join(','));
 
   return lines.join('\n');
 }
