@@ -107,7 +107,7 @@ function getCostPerCC(row, amount) {
  * costBasis
  *
  * @param {string} transactionsCsv - raw contents of transactions.csv
- * @returns {string} CSV text: Transaction,Date,From,To,Direction,Chain,Cost Basis
+ * @returns {string} CSV text: Tx ID,Date,From,To,Direction,Chain,Cost Basis
  */
 function costBasis(transactionsCsv) {
   const txRows = parseCSV(transactionsCsv);
@@ -151,7 +151,7 @@ function costBasis(transactionsCsv) {
   const totalCost = openLots.reduce((sum, l) => sum + l.remaining * l.costPerCC, 0);
 
   const lines = [];
-  lines.push(['Transaction', 'Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
+  lines.push(['Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
   for (const row of dataRows) {
     lines.push(row.map(csvEscape).join(','));
   }

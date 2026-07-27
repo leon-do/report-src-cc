@@ -121,6 +121,7 @@ function unrealizedGainLoss(transactionsCsv, opts = {}) {
     if (!amount || Number.isNaN(amount)) continue;
 
     const costPerCC = getCostPerCC(r, amount);
+    const txId = r['Tx ID'];
     const date = r['Date'];
     const from = r['From'];
     const to = r['To'];
@@ -128,7 +129,7 @@ function unrealizedGainLoss(transactionsCsv, opts = {}) {
     const direction = (r['Direction'] || '').toLowerCase();
 
     if (direction === 'inbound') {
-      lots.push({ date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
+      lots.push({ txId, date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
     } else if (direction === 'outbound') {
       let qtyToSell = amount;
       for (const lot of lots) {
@@ -148,7 +149,7 @@ function unrealizedGainLoss(transactionsCsv, opts = {}) {
   const dataRows = openLots.map(l => {
     const unrealized = (assumedFMV - l.costPerCC) * l.remaining;
     return [
-      l.date, l.from, l.to, l.direction, l.chain,
+      l.txId, l.date, l.from, l.to, l.direction, l.chain,
       fmtNum(l.remaining), fmtNum(l.costPerCC), fmtNum(assumedFMV), fmtNum(unrealized),
     ];
   });
@@ -158,11 +159,11 @@ function unrealizedGainLoss(transactionsCsv, opts = {}) {
   );
 
   const lines = [];
-  lines.push(['Date', 'From', 'To', 'Direction', 'Chain', 'Amount', 'Cost ', 'FMV per CC', 'Unrealized Gain/Loss'].join(','));
+  lines.push(['Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Amount', 'Cost ', 'FMV per CC', 'Unrealized Gain/Loss'].join(','));
   for (const row of dataRows) {
     lines.push(row.map(csvEscape).join(','));
   }
-  lines.push(['', '', '', '', '', '', '', '', fmtNum(totalUnrealized)].join(','));
+  lines.push(['', '', '', '', '', '', '', '', '', fmtNum(totalUnrealized)].join(','));
 
   return lines.join('\n');
 }

@@ -1,8 +1,8 @@
-Date,From,To,Direction,Chain,Cost Basis
-2026-07-14,MysticProvider,Our Validator,inbound,CC,1.268735072
-2026-07-14,MysticProvider,Our Validator,inbound,CC,345.5
-2026-07-14,MysticProvider,Our Validator,inbound,CC,14.4
-2026-07-14,MysticProvider,Our Validator,inbound,CC,12.62
-2026-07-14,MysticProvider,Our Validator,inbound,CC,252.65
-2026-07-14,MysticProvider,Our Validator,inbound,CC,207.96
-,,,,,834.3987351
+Tx ID,Date,From,To,Direction,Chain,Cost Basis,,,,,,
+je-4333821-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,1.268735072,,,,,,
+je-4333675-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,345.5,,,,,,
+je-4333402-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,14.4,,,,,,
+je-4332548-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,12.62,,,,,,
+je-4332524-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,252.65,,,,,,
+je-4332204-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,207.96,,,,,,
+,,,,,,834.3987351,,,,,,

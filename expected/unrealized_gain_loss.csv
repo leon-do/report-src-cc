@@ -1,8 +1,8 @@
-Date,From,To,Direction,Chain,Amount,Cost ,FMV per CC,Unrealized Gain/Loss
-2026-07-14,MysticProvider,Our Validator,inbound,CC,9.569521301,0.1325808295,0.14,0.0709979102
-2026-07-14,MysticProvider,Our Validator,inbound,CC,2606.948533,0.1325304262,0.14,19.47279459
-2026-07-14,MysticProvider,Our Validator,inbound,CC,108.5989231,0.132598,0.14,0.8038492285
-2026-07-14,MysticProvider,Our Validator,inbound,CC,95.15309226,0.132628375,0.14,0.701432916
-2026-07-14,MysticProvider,Our Validator,inbound,CC,1905.345686,0.1326006099,0.14,14.09839609
-2026-07-14,MysticProvider,Our Validator,inbound,CC,1569.820472,0.132473747,0.14,11.8148661
-,,,,,,,,46.96233683
+Tx ID,Date,From,To,Direction,Chain,Amount,Cost ,FMV per CC,Unrealized Gain/Loss,,,
+je-4333821-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,9.569521301,0.1325808295,0.14,0.0709979102,,,
+je-4333675-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,2606.948533,0.1325304262,0.14,19.47279459,,,
+je-4333402-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,108.5989231,0.132598,0.14,0.8038492285,,,
+je-4332548-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,95.15309226,0.132628375,0.14,0.701432916,,,
+je-4332524-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,1905.345686,0.1326006099,0.14,14.09839609,,,
+je-4332204-1,2026-07-14,MysticProvider,Our Validator,inbound,CC,1569.820472,0.132473747,0.14,11.8148661,,,
+,,,,,,,,,46.96233683,,,
