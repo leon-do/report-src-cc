@@ -107,7 +107,7 @@ function getCostPerCC(row, amount) {
  * costBasis
  *
  * @param {string} transactionsCsv - raw contents of transactions.csv
- * @returns {string} CSV text: Tx ID,Date,From,To,Direction,Chain,Cost Basis
+ * @returns {string} CSV text: Lot,Tx ID,Date,From,To,Direction,Chain,Cost Basis
  */
 function costBasis(transactionsCsv) {
   const txRows = parseCSV(transactionsCsv);
@@ -118,6 +118,7 @@ function costBasis(transactionsCsv) {
     if (!amount || Number.isNaN(amount)) continue;
 
     const costPerCC = getCostPerCC(r, amount);
+    const lotId = r['Lot'];
     const txId = r['Tx ID'];
     const date = r['Date'];
     const from = r['From'];
@@ -126,7 +127,7 @@ function costBasis(transactionsCsv) {
     const direction = (r['Direction'] || '').toLowerCase();
 
     if (direction === 'inbound') {
-      lots.push({ txId, date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
+      lots.push({ lotId, txId, date, from, to, chain, direction: 'inbound', amount, costPerCC, remaining: amount });
     } else if (direction === 'outbound') {
       let qtyToSell = amount;
       for (const lot of lots) {
@@ -145,17 +146,17 @@ function costBasis(transactionsCsv) {
 
   const dataRows = openLots.map(l => {
     const cost = l.remaining * l.costPerCC;
-    return [l.txId, l.date, l.from, l.to, l.direction, l.chain, fmtNum(cost)];
+    return [l.lotId, l.txId, l.date, l.from, l.to, l.direction, l.chain, fmtNum(cost)];
   });
 
   const totalCost = openLots.reduce((sum, l) => sum + l.remaining * l.costPerCC, 0);
 
   const lines = [];
-  lines.push(['Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
+  lines.push(['Lot', 'Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Cost Basis'].join(','));
   for (const row of dataRows) {
     lines.push(row.map(csvEscape).join(','));
   }
-  lines.push(['', '', '', '', '', '', fmtNum(totalCost)].join(','));
+  lines.push(['', '', '', '', '', '', '', fmtNum(totalCost)].join(','));
 
   return lines.join('\n');
 }

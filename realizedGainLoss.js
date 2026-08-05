@@ -105,7 +105,7 @@ function getCostPerCC(row, amount) {
  * realizedGainLoss
  *
  * @param {string} transactionsCsv - raw contents of transactions.csv
- * @returns {string} CSV text: Tx ID,Date,From,To,Direction,Chain,Amount,Cost,
+ * @returns {string} CSV text: Lot,Tx ID,Date,From,To,Direction,Chain,Amount,Cost,
  *                    Selling Price,Realized Gain/Loss
  */
 function realizedGainLoss(transactionsCsv) {
@@ -119,6 +119,7 @@ function realizedGainLoss(transactionsCsv) {
     if (!amount || Number.isNaN(amount)) continue;
 
     const costPerCC = getCostPerCC(r, amount);
+    const lotId = r['Lot'];
     const txId = r['Tx ID'];
     const date = r['Date'];
     const from = r['From'];
@@ -127,7 +128,7 @@ function realizedGainLoss(transactionsCsv) {
     const direction = (r['Direction'] || '').toLowerCase();
 
     if (direction === 'inbound') {
-      lots.push({ txId, date, from, to, chain, amount, costPerCC, remaining: amount });
+      lots.push({ lotId, txId, date, from, to, chain, amount, costPerCC, remaining: amount });
     } else if (direction === 'outbound') {
       let qtyToSell = amount;
       const sellingPricePerCC = costPerCC; // outbound's own value/cc = proceeds price
@@ -141,7 +142,7 @@ function realizedGainLoss(transactionsCsv) {
         qtyToSell -= consumed;
 
         realizedEntries.push({
-          txId: lot.txId, date, from, to, direction: 'outbound', chain,
+          lotId: lot.lotId, txId: lot.txId, date, from, to, direction: 'outbound', chain,
           amount: consumed,
           costPerCC: lot.costPerCC,
           sellingPricePerCC,
@@ -154,18 +155,18 @@ function realizedGainLoss(transactionsCsv) {
   }
 
   const dataRows = realizedEntries.map(e => [
-    e.txId, e.date, e.from, e.to, e.direction, e.chain,
+    e.lotId, e.txId, e.date, e.from, e.to, e.direction, e.chain,
     fmtNum(e.amount), fmtNum(e.costPerCC), fmtNum(e.sellingPricePerCC), fmtNum(e.gainLoss),
   ]);
 
   const totalRealized = realizedEntries.reduce((sum, e) => sum + e.gainLoss, 0);
 
   const lines = [];
-  lines.push(['Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Amount', 'Cost', 'Selling Price', 'Realized Gain/Loss'].join(','));
+  lines.push(['Lot', 'Tx ID', 'Date', 'From', 'To', 'Direction', 'Chain', 'Amount', 'Cost', 'Selling Price', 'Realized Gain/Loss'].join(','));
   for (const row of dataRows) {
     lines.push(row.map(csvEscape).join(','));
   }
-  lines.push(['', '', '', '', '', '', '', '', '', fmtNum(totalRealized)].join(','));
+  lines.push(['', '', '', '', '', '', '', '', '', '', fmtNum(totalRealized)].join(','));
 
   return lines.join('\n');
 }
